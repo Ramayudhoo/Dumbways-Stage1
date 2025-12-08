@@ -6,6 +6,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   renderProjects();
 
+  // SUBMIT FORM
   form.addEventListener("submit", async function (e) {
     e.preventDefault();
 
@@ -15,6 +16,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const endDate = document.getElementById("endDate").value;
     const img = document.getElementById("formFile").files[0];
 
+    // Ambil checkbox untuk project baru
     const technologies = [];
     if (document.getElementById("tech1").checked) technologies.push("Node.js");
     if (document.getElementById("tech2").checked) technologies.push("React.js");
@@ -22,11 +24,9 @@ document.addEventListener("DOMContentLoaded", () => {
     if (document.getElementById("tech4").checked)
       technologies.push("TypeScript");
 
-    // Convert image to Base64 (agar bisa disimpan ke localStorage)
+    // Convert image ke Base64
     let imageBase64 = "";
-    if (img) {
-      imageBase64 = await toBase64(img);
-    }
+    if (img) imageBase64 = await toBase64(img);
 
     const projectData = {
       projectName,
@@ -41,7 +41,80 @@ document.addEventListener("DOMContentLoaded", () => {
     saveToLocal();
     renderProjects();
     form.reset();
+
+    // Notifikasi sukses
+    alert("Project added successfully!");
   });
+
+  // EDIT PROJECT
+  window.showEdit = function (index) {
+    const project = projects[index];
+
+    document.getElementById("editIndex").value = index;
+    document.getElementById("editProjectName").value = project.projectName;
+    document.getElementById("editDescription").value = project.description;
+    document.getElementById("editStartDate").value = project.startDate;
+    document.getElementById("editEndDate").value = project.endDate;
+
+    // Set checkbox teknologi
+    document.getElementById("editTech1").checked =
+      project.technologies.includes("Node.js");
+    document.getElementById("editTech2").checked =
+      project.technologies.includes("React.js");
+    document.getElementById("editTech3").checked =
+      project.technologies.includes("Next.js");
+    document.getElementById("editTech4").checked =
+      project.technologies.includes("TypeScript");
+
+    const modal = new bootstrap.Modal(document.getElementById("editModal"));
+    modal.show();
+  };
+  window.editProject = window.showEdit;
+
+  window.saveEdit = async function () {
+    const index = document.getElementById("editIndex").value;
+    const fileInput = document.getElementById("editImage").files[0];
+
+    let updatedImg = projects[index].imageURL;
+
+    // Jika user upload gambar baru → convert base64
+    if (fileInput) {
+      updatedImg = await toBase64(fileInput);
+    }
+
+    const updatedTech = [];
+    if (document.getElementById("editTech1").checked)
+      updatedTech.push("Node.js");
+    if (document.getElementById("editTech2").checked)
+      updatedTech.push("React.js");
+    if (document.getElementById("editTech3").checked)
+      updatedTech.push("Next.js");
+    if (document.getElementById("editTech4").checked)
+      updatedTech.push("TypeScript");
+
+    // Update data
+    projects[index] = {
+      ...projects[index],
+      projectName: document.getElementById("editProjectName").value,
+      description: document.getElementById("editDescription").value,
+      startDate: document.getElementById("editStartDate").value,
+      endDate: document.getElementById("editEndDate").value,
+      technologies: updatedTech,
+      imageURL: updatedImg,
+    };
+
+    saveToLocal();
+    renderProjects();
+
+    const modal = bootstrap.Modal.getInstance(
+      document.getElementById("editModal")
+    );
+    modal.hide();
+
+    //notifikasi sukses
+    alert("Project updated successfully!");
+  };
+
   // Convert file → base64
   function toBase64(file) {
     return new Promise((resolve) => {
@@ -55,35 +128,45 @@ document.addEventListener("DOMContentLoaded", () => {
     localStorage.setItem("projects", JSON.stringify(projects));
   }
 
-  function renderProjects() {
-    CardsContainer.innerHTML = "";
+  // RENDER PROJECT Menggunakan .map
+  function renderProjects(list = projects) {
+    CardsContainer.innerHTML = list
+      .map((p, index) => {
+        return `
+      <div class="col-md-4">
+        <div class="card shadow">
+          <img src="${
+            p.imageURL
+          }" class="card-img-top" style="height:220px;object-fit:cover;">
+          <div class="card-body">
+            <h5 class="card-title">${p.projectName}</h5>
+            <p class="text-muted">${p.startDate} → ${p.endDate}</p>
+            <p><strong>Tech:</strong> ${p.technologies.join(", ")}</p>
 
-    projects.forEach((p, index) => {
-      const card = `
-        <div class="col-md-4">
-          <div class="card shadow">
-            <img src="${
-              p.imageURL
-            }" class="card-img-top" style="height:220px;object-fit:cover;">
-            <div class="card-body">
-              <h5 class="card-title">${p.projectName}</h5>
-              <p class="text-muted">${p.startDate} → ${p.endDate}</p>
-              <p><strong>Tech:</strong> ${p.technologies.join(", ")}</p>
+            <button class="btn btn-info mb-2" onclick="showDetail(${index})">
+              Detail
+            </button>
 
-              <button class="btn btn-info mb-2" onclick="showDetail(${index})">Detail</button>
-              <button class="btn btn-danger" onclick="deleteCard(${index})">Delete</button>
-            </div>
+            <button class="btn btn-warning mb-2" onclick="editProject(${index})">
+              Edit
+            </button>
+
+            <button class="btn btn-danger" onclick="deleteCard(${index})">
+              Delete
+            </button>
           </div>
         </div>
-      `;
-      CardsContainer.innerHTML += card;
-    });
+      </div>`;
+      })
+      .join("");
   }
 
   window.deleteCard = function (index) {
     projects.splice(index, 1);
     saveToLocal();
     renderProjects();
+    //notifikasi sukses
+    alert("Project deleted successfully!");
   };
 
   // SHOW DETAIL MODAL

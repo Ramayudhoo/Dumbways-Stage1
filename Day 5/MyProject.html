@@ -134,6 +134,7 @@
             </div>
           </div>
         </div>
+
         <div class="mb-3">
           <label for="formFile" class="form-label fw-bolder"
             >Upload Image</label
@@ -143,6 +144,8 @@
         <button type="submit" class="btn btn-dark">Submit</button>
       </form>
     </div>
+
+    <!-- card myproject -->
     <div class="container mt-5">
       <h2 class="mb-3">My Projects</h2>
       <div id="projectCards" class="row g-4"></div>
@@ -169,6 +172,78 @@
             >
               Close
             </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- EDIT MODAL -->
+    <div class="modal fade" id="editModal" tabindex="-1" aria-hidden="true">
+      <div class="modal-dialog">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title">Edit Project</h5>
+            <button
+              type="button"
+              class="btn-close"
+              data-bs-dismiss="modal"
+            ></button>
+          </div>
+
+          <div class="modal-body">
+            <input type="hidden" id="editIndex" />
+
+            <div class="mb-3">
+              <label class="form-label">Project Name</label>
+              <input type="text" id="editProjectName" class="form-control" />
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label">Description</label>
+              <textarea id="editDescription" class="form-control"></textarea>
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label">Start Date</label>
+              <input type="date" id="editStartDate" class="form-control" />
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label">End Date</label>
+              <input type="date" id="editEndDate" class="form-control" />
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label">Technologies</label><br />
+              <label
+                ><input type="checkbox" id="editTech1" value="Node.js" />
+                Node.js</label
+              ><br />
+              <label
+                ><input type="checkbox" id="editTech2" value="React.js" />
+                React.js</label
+              ><br />
+              <label
+                ><input type="checkbox" id="editTech3" value="Next.js" />
+                Next.js</label
+              ><br />
+              <label
+                ><input type="checkbox" id="editTech4" value="TypeScript" />
+                TypeScript</label
+              >
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label">Image (optional)</label>
+              <input type="file" id="editImage" class="form-control" />
+            </div>
+          </div>
+
+          <div class="modal-footer">
+            <button class="btn btn-secondary" data-bs-dismiss="modal">
+              Cancel
+            </button>
+            <button class="btn btn-success" onclick="saveEdit()">Save</button>
           </div>
         </div>
       </div>
